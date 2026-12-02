@@ -1,0 +1,1616 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Simulasi ASAS 1 IPAS Kelas 4</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Nunito & Inter untuk tampilan ramah anak & mudah dibaca -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
+    <!-- Font Awesome untuk ikon -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Tone.js untuk efek suara edukatif tanpa file eksternal -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
+
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #e0f2fe 0%, #f0fdf4 50%, #fef9c3 100%);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+        h1, h2, h3, .font-kid {
+            font-family: 'Nunito', sans-serif;
+        }
+        /* Animasi lembut untuk pop-up dan kartu */
+        @keyframes bounceIn {
+            0% { transform: scale(0.8); opacity: 0; }
+            60% { transform: scale(1.03); opacity: 1; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+        .animate-bounce-in {
+            animation: bounceIn 0.45s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+        }
+        @keyframes floatSlow {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-6px); }
+        }
+        .animate-float {
+            animation: floatSlow 3s ease-in-out infinite;
+        }
+        /* Custom scrollbar untuk navigasi nomor soal */
+        .custom-scroll::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        .custom-scroll::-webkit-scrollbar-track {
+            background: #f1f5f9;
+            border-radius: 999px;
+        }
+        .custom-scroll::-webkit-scrollbar-thumb {
+            background: #94a3b8;
+            border-radius: 999px;
+        }
+        .option-btn {
+            transition: all 0.2s ease;
+        }
+        .option-btn:hover:not(:disabled) {
+            transform: translateY(-2px);
+        }
+    </style>
+</head>
+<body class="text-slate-800 flex flex-col min-h-screen selection:bg-sky-200">
+
+    <!-- ==================== MODAL POP-UP SELAMAT DATANG ==================== -->
+    <div id="welcomeModal" class="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/70 backdrop-blur-sm p-4">
+        <div class="bg-white rounded-3xl shadow-2xl max-w-md w-full p-6 sm:p-8 text-center border-4 border-sky-400 animate-bounce-in relative overflow-hidden">
+            <!-- Dekorasi latar belakang modal -->
+            <div class="absolute -top-12 -left-12 w-32 h-32 bg-yellow-200 rounded-full opacity-50 pointer-events-none"></div>
+            <div class="absolute -bottom-12 -right-12 w-36 h-36 bg-emerald-200 rounded-full opacity-50 pointer-events-none"></div>
+
+            <!-- Bingkai Lingkaran Besar Gambar 000.jpg -->
+            <div class="relative mx-auto w-36 h-36 sm:w-44 sm:h-44 mb-5 rounded-full p-1.5 bg-gradient-to-tr from-sky-500 via-emerald-400 to-amber-400 shadow-xl animate-float">
+                <img src="000.jpg" 
+                     onerror="this.onerror=null; this.src='https://placehold.co/300x300/0284c7/ffffff?text=Guru+IPAS+4';" 
+                     alt="Foto Profil" 
+                     class="w-full h-full object-cover rounded-full border-4 border-white bg-sky-100">
+                <span class="absolute bottom-1 right-1 bg-amber-400 text-slate-900 text-xs font-extrabold px-2.5 py-1 rounded-full shadow border-2 border-white">
+                    Kelas IV
+                </span>
+            </div>
+
+            <h2 class="font-kid text-2xl sm:text-3xl font-extrabold text-sky-700 leading-snug mb-2">
+                Halo anak-anak hebat! Siap belajar?
+            </h2>
+            <p class="text-slate-600 text-sm sm:text-base mb-6">
+                Yuk, latih kemampuan IPAS kalian melalui simulasi ASAS 1 berisi 40 soal pilihan ganda lengkap dengan petunjuk dan pembahasan!
+            </p>
+
+            <button onclick="closeWelcomeModal()" 
+                    class="w-full py-3.5 px-6 rounded-2xl bg-gradient-to-r from-sky-500 to-emerald-500 hover:from-sky-600 hover:to-emerald-600 text-white font-kid font-extrabold text-lg shadow-lg shadow-sky-200 active:scale-95 transition flex items-center justify-center gap-2 cursor-pointer">
+                <i class="fa-solid fa-rocket"></i>
+                <span>Siap, Ayo Mulai!</span>
+            </button>
+        </div>
+    </div>
+
+    <!-- ==================== HEADER PERSISTEN ==================== -->
+    <header class="sticky top-0 z-30 bg-white/90 backdrop-blur-md border-b-2 border-sky-100 shadow-sm">
+        <div class="max-w-6xl mx-auto px-3 sm:px-6 py-2.5 flex items-center justify-between gap-2">
+            <!-- Kiri: Gambar Lingkaran 000.jpg + Judul -->
+            <div class="flex items-center gap-3">
+                <div class="w-11 h-11 sm:w-12 sm:h-12 rounded-full p-0.5 bg-gradient-to-tr from-sky-500 to-emerald-400 shadow shrink-0">
+                    <img src="000.jpg" 
+                         onerror="this.onerror=null; this.src='https://placehold.co/150x150/0284c7/ffffff?text=IPAS';" 
+                         alt="Avatar Header" 
+                         class="w-full h-full object-cover rounded-full border-2 border-white bg-sky-50">
+                </div>
+                <div>
+                    <h1 class="font-kid font-extrabold text-base sm:text-xl text-slate-800 leading-tight">
+                        Simulasi ASAS 1 IPAS
+                    </h1>
+                    <p class="text-xs text-slate-500 font-medium hidden sm:block">
+                        Kelas IV SD • Tahun Pelajaran 2026/2027
+                    </p>
+                </div>
+            </div>
+
+            <!-- Kanan: Skor Cepat, Tombol Home & Fullscreen -->
+            <div class="flex items-center gap-2 sm:gap-3">
+                <div id="headerScoreBadge" class="hidden md:flex items-center gap-2 bg-amber-50 border border-amber-200 px-3 py-1.5 rounded-xl text-amber-800 font-bold text-sm">
+                    <i class="fa-solid fa-star text-amber-500"></i>
+                    <span>Skor: <span id="liveScoreText">0</span></span>
+                </div>
+
+                <!-- Tombol Suara -->
+                <button id="soundToggleBtn" onclick="toggleSound()" title="Suara Efek"
+                        class="p-2.5 sm:px-3.5 sm:py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold transition flex items-center gap-1.5 cursor-pointer">
+                    <i id="soundIcon" class="fa-solid fa-volume-high text-sky-600"></i>
+                </button>
+
+                <!-- Tombol Home -->
+                <button onclick="goHome()" title="Kembali ke Halaman Depan"
+                        class="p-2.5 sm:px-3.5 sm:py-2.5 rounded-xl bg-sky-100 hover:bg-sky-200 text-sky-700 font-semibold transition flex items-center gap-1.5 cursor-pointer">
+                    <i class="fa-solid fa-house"></i>
+                    <span class="hidden sm:inline text-sm">Home</span>
+                </button>
+
+                <!-- Tombol Fullscreen -->
+                <button onclick="toggleFullScreen()" title="Layar Penuh (Fullscreen)"
+                        class="p-2.5 sm:px-3.5 sm:py-2.5 rounded-xl bg-emerald-100 hover:bg-emerald-200 text-emerald-700 font-semibold transition flex items-center gap-1.5 cursor-pointer">
+                    <i id="fullscreenIcon" class="fa-solid fa-expand"></i>
+                    <span class="hidden sm:inline text-sm">Fullscreen</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- ==================== KONTEN UTAMA ==================== -->
+    <main class="flex-grow max-w-6xl w-full mx-auto px-3 sm:px-6 py-5 sm:py-8">
+
+        <!-- 1. HALAMAN DEPAN (HOME SCREEN) -->
+        <section id="homeView" class="max-w-3xl mx-auto">
+            <div class="bg-white rounded-3xl shadow-xl border-2 border-sky-100 p-6 sm:p-10 text-center">
+                <!-- Bingkai Lingkaran Besar Gambar 000.jpg di Halaman Depan -->
+                <div class="mx-auto w-36 h-36 sm:w-44 sm:h-44 mb-5 rounded-full p-1.5 bg-gradient-to-tr from-sky-500 via-emerald-400 to-amber-400 shadow-lg">
+                    <img src="000.jpg" 
+                         onerror="this.onerror=null; this.src='https://placehold.co/300x300/0284c7/ffffff?text=Guru+IPAS+4';" 
+                         alt="Gambar Halaman Depan" 
+                         class="w-full h-full object-cover rounded-full border-4 border-white bg-sky-50">
+                </div>
+
+                <span class="inline-block bg-sky-100 text-sky-700 font-bold text-xs sm:text-sm px-4 py-1.5 rounded-full mb-3">
+                    Asesmen Sumatif Akhir Semester 1
+                </span>
+                <h2 class="font-kid text-2xl sm:text-4xl font-black text-slate-800 mb-3">
+                    Latihan Soal IPAS Kelas IV
+                </h2>
+                <p class="text-slate-600 text-sm sm:text-base max-w-xl mx-auto mb-6">
+                    Disusun sesuai <strong>Kisi-Kisi ASAS 1 Tahun 2026/2027</strong>. Dilengkapi fitur <strong>Petunjuk Soal</strong> jika kamu mengalami kesulitan, serta <strong>Auto-Koreksi & Pembahasan</strong> langsung setelah menjawab!
+                </p>
+
+                <!-- Info Ringkas -->
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-7 text-left">
+                    <div class="bg-sky-50 border border-sky-100 p-3.5 rounded-2xl">
+                        <div class="text-sky-600 text-lg mb-1"><i class="fa-solid fa-list-check"></i></div>
+                        <div class="font-kid font-extrabold text-slate-800 text-lg">40 Soal</div>
+                        <div class="text-xs text-slate-500">Pilihan Ganda</div>
+                    </div>
+                    <div class="bg-amber-50 border border-amber-100 p-3.5 rounded-2xl">
+                        <div class="text-amber-500 text-lg mb-1"><i class="fa-solid fa-lightbulb"></i></div>
+                        <div class="font-kid font-extrabold text-slate-800 text-lg">Petunjuk</div>
+                        <div class="text-xs text-slate-500">Bantuan per soal</div>
+                    </div>
+                    <div class="bg-emerald-50 border border-emerald-100 p-3.5 rounded-2xl">
+                        <div class="text-emerald-600 text-lg mb-1"><i class="fa-solid fa-circle-check"></i></div>
+                        <div class="font-kid font-extrabold text-slate-800 text-lg">Auto Koreksi</div>
+                        <div class="text-xs text-slate-500">Langsung dinilai</div>
+                    </div>
+                    <div class="bg-purple-50 border border-purple-100 p-3.5 rounded-2xl">
+                        <div class="text-purple-600 text-lg mb-1"><i class="fa-solid fa-book-open-reader"></i></div>
+                        <div class="font-kid font-extrabold text-slate-800 text-lg">Pembahasan</div>
+                        <div class="text-xs text-slate-500">Lengkap & jelas</div>
+                    </div>
+                </div>
+
+                <!-- Input Nama Siswa -->
+                <div class="max-w-md mx-auto mb-6 text-left">
+                    <label for="studentNameInput" class="block text-sm font-bold text-slate-700 mb-1.5">
+                        <i class="fa-solid fa-user-graduate text-sky-500 mr-1"></i> Nama Lengkap Siswa:
+                    </label>
+                    <input type="text" id="studentNameInput" placeholder="Ketik namamu di sini..." 
+                           class="w-full px-4 py-3 rounded-2xl border-2 border-slate-200 focus:border-sky-500 focus:outline-none text-slate-800 font-medium transition">
+                </div>
+
+                <!-- Tombol Aksi -->
+                <div class="flex flex-col sm:flex-row items-center justify-center gap-3">
+                    <button onclick="startQuiz()" 
+                            class="w-full sm:w-auto px-8 py-4 rounded-2xl bg-gradient-to-r from-sky-500 to-blue-600 hover:from-sky-600 hover:to-blue-700 text-white font-kid font-extrabold text-lg shadow-lg shadow-sky-200 transition active:scale-95 flex items-center justify-center gap-2 cursor-pointer">
+                        <i class="fa-solid fa-play"></i>
+                        <span id="startBtnLabel">Mulai Mengerjakan</span>
+                    </button>
+                    <button id="resumeBtn" onclick="resumeQuiz()" 
+                            class="hidden w-full sm:w-auto px-6 py-4 rounded-2xl bg-emerald-100 hover:bg-emerald-200 text-emerald-800 font-kid font-extrabold text-base transition flex items-center justify-center gap-2 cursor-pointer">
+                        <i class="fa-solid fa-rotate-right"></i>
+                        <span>Lanjutkan Latihan</span>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- 2. HALAMAN KUIS (QUIZ SCREEN) -->
+        <section id="quizView" class="hidden grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+            <!-- Kolom Kiri: Kartu Soal (8 kolom di layar besar) -->
+            <div class="lg:col-span-8 bg-white rounded-3xl shadow-xl border-2 border-sky-100 p-5 sm:p-8">
+                <!-- Baris Atas Soal: Nomor, Materi, & Tombol Petunjuk -->
+                <div class="flex flex-wrap items-center justify-between gap-2 pb-4 mb-5 border-b border-slate-100">
+                    <div class="flex items-center gap-2">
+                        <span id="qNumberBadge" class="bg-sky-600 text-white font-kid font-extrabold px-3.5 py-1.5 rounded-xl text-sm sm:text-base shadow-sm">
+                            Soal 1 / 40
+                        </span>
+                        <span id="qTopicBadge" class="bg-slate-100 text-slate-600 font-semibold px-3 py-1.5 rounded-xl text-xs sm:text-sm">
+                            Perubahan Bentuk Energi
+                        </span>
+                    </div>
+
+                    <!-- Tombol Petunjuk (Hint) -->
+                    <button onclick="toggleHint()" id="hintBtn"
+                            class="px-3.5 py-2 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-800 font-bold text-xs sm:text-sm transition flex items-center gap-1.5 border border-amber-300 shadow-sm cursor-pointer">
+                        <i class="fa-solid fa-lightbulb text-amber-500"></i>
+                        <span>Butuh Petunjuk?</span>
+                    </button>
+                </div>
+
+                <!-- Kotak Petunjuk (Tersembunyi secara default) -->
+                <div id="hintBox" class="hidden mb-5 bg-amber-50 border-2 border-amber-300 rounded-2xl p-4 text-amber-900 animate-bounce-in">
+                    <div class="flex items-start gap-3">
+                        <div class="bg-amber-400 text-white w-8 h-8 rounded-xl flex items-center justify-center shrink-0 mt-0.5">
+                            <i class="fa-solid fa-wand-magic-sparkles"></i>
+                        </div>
+                        <div>
+                            <h4 class="font-kid font-extrabold text-sm sm:text-base text-amber-800 mb-1">Petunjuk Pengerjaan:</h4>
+                            <p id="hintText" class="text-xs sm:text-sm leading-relaxed"></p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Ilustrasi SVG / Media Soal (Jika ada) -->
+                <div id="qIllustration" class="hidden mb-5 bg-slate-50 border border-slate-200 rounded-2xl p-4 flex flex-col items-center justify-center">
+                    <!-- Diisi oleh JS -->
+                </div>
+
+                <!-- Teks Pertanyaan -->
+                <div id="qText" class="text-slate-800 font-medium text-base sm:text-lg leading-relaxed mb-6 space-y-2">
+                    <!-- Diisi oleh JS -->
+                </div>
+
+                <!-- Pilihan Jawaban A, B, C, D -->
+                <div id="optionsContainer" class="space-y-3 mb-6">
+                    <!-- Diisi oleh JS -->
+                </div>
+
+                <!-- Kotak Auto-Koreksi & Pembahasan (Muncul setelah menjawab) -->
+                <div id="feedbackBox" class="hidden rounded-2xl p-4 sm:p-5 mb-6 border-2 animate-bounce-in">
+                    <div class="flex items-center gap-2.5 mb-2">
+                        <span id="feedbackIcon" class="text-2xl"></span>
+                        <h4 id="feedbackTitle" class="font-kid font-extrabold text-lg"></h4>
+                    </div>
+                    <div class="bg-white/80 rounded-xl p-3.5 text-slate-700 text-xs sm:text-sm leading-relaxed border border-slate-200/70">
+                        <span class="font-bold text-slate-900 block mb-1"><i class="fa-solid fa-book-open text-sky-600 mr-1"></i> Pembahasan:</span>
+                        <p id="explanationText"></p>
+                    </div>
+                </div>
+
+                <!-- Navigasi Sebelumnya / Selanjutnya -->
+                <div class="flex items-center justify-between pt-4 border-t border-slate-100 gap-3">
+                    <button id="prevBtn" onclick="prevQuestion()" 
+                            class="px-4 py-3 rounded-2xl bg-slate-100 hover:bg-slate-200 disabled:opacity-40 text-slate-700 font-bold text-sm sm:text-base transition flex items-center gap-2 cursor-pointer">
+                        <i class="fa-solid fa-arrow-left"></i>
+                        <span>Sebelumnya</span>
+                    </button>
+
+                    <button id="nextBtn" onclick="nextQuestion()" 
+                            class="px-5 py-3 rounded-2xl bg-sky-600 hover:bg-sky-700 text-white font-bold text-sm sm:text-base shadow-md shadow-sky-200 transition flex items-center gap-2 cursor-pointer">
+                        <span id="nextBtnText">Selanjutnya</span>
+                        <i class="fa-solid fa-arrow-right"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Kolom Kanan: Peta Nomor Soal & Progres (4 kolom di layar besar) -->
+            <aside class="lg:col-span-4 bg-white rounded-3xl shadow-xl border-2 border-sky-100 p-5">
+                <div class="flex items-center justify-between mb-3">
+                    <h3 class="font-kid font-extrabold text-slate-800 text-base sm:text-lg">
+                        <i class="fa-solid fa-table-cells text-sky-500 mr-1.5"></i> Nomor Soal
+                    </h3>
+                    <span id="progressCountText" class="text-xs font-bold bg-sky-50 text-sky-700 px-2.5 py-1 rounded-lg">
+                        0 / 40 Dijawab
+                    </span>
+                </div>
+
+                <!-- Progress Bar -->
+                <div class="w-full bg-slate-100 h-2.5 rounded-full overflow-hidden mb-4">
+                    <div id="progressBar" class="bg-gradient-to-r from-sky-500 to-emerald-500 h-full rounded-full transition-all duration-300" style="width: 0%"></div>
+                </div>
+
+                <!-- Grid 40 Tombol Nomor -->
+                <div id="questionGrid" class="grid grid-cols-5 sm:grid-cols-8 lg:grid-cols-5 gap-2 max-h-64 lg:max-h-80 overflow-y-auto custom-scroll p-1 mb-4">
+                    <!-- Diisi oleh JS -->
+                </div>
+
+                <!-- Keterangan Warna -->
+                <div class="grid grid-cols-2 gap-2 text-xs text-slate-600 bg-slate-50 p-3 rounded-2xl mb-4">
+                    <div class="flex items-center gap-1.5">
+                        <span class="w-3.5 h-3.5 rounded bg-emerald-500 inline-block"></span> Benar
+                    </div>
+                    <div class="flex items-center gap-1.5">
+                        <span class="w-3.5 h-3.5 rounded bg-rose-500 inline-block"></span> Kurang Tepat
+                    </div>
+                    <div class="flex items-center gap-1.5">
+                        <span class="w-3.5 h-3.5 rounded border-2 border-sky-600 bg-sky-100 inline-block"></span> Aktif
+                    </div>
+                    <div class="flex items-center gap-1.5">
+                        <span class="w-3.5 h-3.5 rounded bg-slate-200 inline-block"></span> Belum Dijawab
+                    </div>
+                </div>
+
+                <button onclick="finishQuiz()" 
+                        class="w-full py-3.5 px-4 rounded-2xl bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-600 hover:to-teal-700 text-white font-kid font-extrabold text-base shadow-lg shadow-emerald-100 transition flex items-center justify-center gap-2 cursor-pointer">
+                    <i class="fa-solid fa-flag-checkered"></i>
+                    <span>Selesai & Lihat Nilai</span>
+                </button>
+            </aside>
+        </section>
+
+        <!-- 3. HALAMAN HASIL AKHIR (RESULT SCREEN) -->
+        <section id="resultView" class="hidden max-w-3xl mx-auto">
+            <div class="bg-white rounded-3xl shadow-xl border-2 border-sky-100 p-6 sm:p-10 text-center">
+                <div id="trophyBadge" class="w-24 h-24 mx-auto mb-4 rounded-full bg-amber-100 text-amber-500 flex items-center justify-center text-5xl shadow-inner">
+                    <i class="fa-solid fa-trophy"></i>
+                </div>
+
+                <h2 class="font-kid text-2xl sm:text-3xl font-black text-slate-800 mb-1">
+                    Hebat, <span id="resultStudentName" class="text-sky-600">Siswa Hebat</span>!
+                </h2>
+                <p id="resultMessage" class="text-slate-600 text-sm sm:text-base mb-6">
+                    Kamu telah menyelesaikan simulasi ASAS 1 IPAS Kelas 4.
+                </p>
+
+                <!-- Kartu Nilai Besar -->
+                <div class="bg-gradient-to-br from-sky-500 to-indigo-600 text-white rounded-3xl p-6 max-w-sm mx-auto mb-6 shadow-xl">
+                    <div class="text-xs uppercase tracking-wider font-bold opacity-85 mb-1">Nilai Akhir Kamu</div>
+                    <div id="finalScoreDisplay" class="font-kid text-6xl font-black mb-1">100</div>
+                    <div id="finalPredicate" class="inline-block bg-white/20 px-3 py-1 rounded-full text-xs font-bold">
+                        Sangat Memuaskan
+                    </div>
+                </div>
+
+                <!-- Rincian Jawaban -->
+                <div class="grid grid-cols-3 gap-3 max-w-md mx-auto mb-8">
+                    <div class="bg-emerald-50 border border-emerald-200 p-3 rounded-2xl">
+                        <div class="text-xs text-emerald-700 font-semibold">Benar</div>
+                        <div id="totalCorrectDisplay" class="font-kid text-2xl font-black text-emerald-600">0</div>
+                    </div>
+                    <div class="bg-rose-50 border border-rose-200 p-3 rounded-2xl">
+                        <div class="text-xs text-rose-700 font-semibold">Salah</div>
+                        <div id="totalWrongDisplay" class="font-kid text-2xl font-black text-rose-600">0</div>
+                    </div>
+                    <div class="bg-slate-50 border border-slate-200 p-3 rounded-2xl">
+                        <div class="text-xs text-slate-600 font-semibold">Kosong</div>
+                        <div id="totalEmptyDisplay" class="font-kid text-2xl font-black text-slate-700">0</div>
+                    </div>
+                </div>
+
+                <!-- Tombol Aksi Hasil -->
+                <div class="flex flex-col sm:flex-row items-center justify-center gap-3">
+                    <button onclick="reviewAnswers()" 
+                            class="w-full sm:w-auto px-6 py-3.5 rounded-2xl bg-sky-100 hover:bg-sky-200 text-sky-800 font-kid font-extrabold text-base transition flex items-center justify-center gap-2 cursor-pointer">
+                        <i class="fa-solid fa-magnifying-glass"></i>
+                        <span>Lihat Pembahasan Soal</span>
+                    </button>
+                    <button onclick="resetAndRestart()" 
+                            class="w-full sm:w-auto px-6 py-3.5 rounded-2xl bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 text-white font-kid font-extrabold text-base shadow-lg shadow-orange-100 transition flex items-center justify-center gap-2 cursor-pointer">
+                        <i class="fa-solid fa-rotate-left"></i>
+                        <span>Ulangi Simulasi</span>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer Sederhana -->
+    <footer class="text-center py-4 text-xs text-slate-500">
+        Simulasi ASAS 1 IPAS Kelas IV • Belajar Jadi Menyenangkan 🌟
+    </footer>
+
+    <!-- Modal Pesan Kustom (Pengganti alert/confirm) -->
+    <div id="customNoticeModal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 backdrop-blur-xs p-4">
+        <div class="bg-white rounded-3xl max-w-sm w-full p-6 text-center shadow-2xl border-2 border-amber-300 animate-bounce-in">
+            <div class="w-14 h-14 mx-auto mb-3 rounded-full bg-amber-100 text-amber-600 flex items-center justify-center text-2xl">
+                <i class="fa-solid fa-circle-exclamation"></i>
+            </div>
+            <h3 id="noticeTitle" class="font-kid font-extrabold text-xl text-slate-800 mb-2">Perhatian</h3>
+            <p id="noticeBody" class="text-slate-600 text-sm mb-5"></p>
+            <div class="flex gap-2 justify-center">
+                <button id="noticeCancelBtn" onclick="closeNoticeModal()" class="hidden px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-sm cursor-pointer">
+                    Batal
+                </button>
+                <button id="noticeConfirmBtn" onclick="closeNoticeModal()" class="px-5 py-2.5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white font-bold text-sm cursor-pointer">
+                    Oke, Mengerti
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // =========================================================================
+        // 1. ASET ILUSTRASI SVG EDUKATIF (Untuk soal-soal yang membutuhkan gambar)
+        // =========================================================================
+        const illustrations = {
+            blender: `
+                <svg viewBox="0 0 220 150" class="w-48 h-36 mx-auto">
+                    <rect x="65" y="100" width="90" height="38" rx="10" fill="#0284c7"/>
+                    <circle cx="110" cy="119" r="10" fill="#facc15"/>
+                    <path d="M75 100 L65 30 L155 30 L145 100 Z" fill="#e0f2fe" stroke="#0284c7" stroke-width="3"/>
+                    <rect x="60" y="20" width="100" height="10" rx="5" fill="#0369a1"/>
+                    <path d="M155 45 L175 45 L175 85 L148 85" fill="none" stroke="#0369a1" stroke-width="6" stroke-linecap="round"/>
+                    <!-- Pisau blender -->
+                    <path d="M90 88 L130 82 M90 82 L130 88" stroke="#475569" stroke-width="4" stroke-linecap="round"/>
+                    <!-- Kabel listrik -->
+                    <path d="M65 125 Q30 125 30 95" fill="none" stroke="#334155" stroke-width="4"/>
+                    <rect x="20" y="82" width="20" height="14" rx="3" fill="#334155"/>
+                    <text x="110" y="62" text-anchor="middle" font-size="11" fill="#0369a1" font-weight="bold">BLENDER</text>
+                </svg>
+            `,
+            solarLamp: `
+                <svg viewBox="0 0 240 160" class="w-56 h-36 mx-auto">
+                    <!-- Matahari -->
+                    <circle cx="45" cy="35" r="18" fill="#facc15"/>
+                    <g stroke="#f59e0b" stroke-width="3" stroke-linecap="round">
+                        <line x1="45" y1="8" x2="45" y2="13"/><line x1="45" y1="57" x2="45" y2="62"/>
+                        <line x1="18" y1="35" x2="23" y2="35"/><line x1="67" y1="35" x2="72" y2="35"/>
+                    </g>
+                    <!-- Sinar ke panel -->
+                    <path d="M68 42 L115 55" stroke="#fde047" stroke-width="3" stroke-dasharray="4"/>
+                    <!-- Tiang Lampu -->
+                    <rect x="145" y="45" width="8" height="105" fill="#475569"/>
+                    <!-- Panel Surya -->
+                    <polygon points="105,52 155,40 165,58 115,70" fill="#1e3a8a" stroke="#93c5fd" stroke-width="2"/>
+                    <!-- Lengan & Lampu Jalan -->
+                    <path d="M153 75 L195 75" stroke="#475569" stroke-width="5"/>
+                    <rect x="180" y="75" width="26" height="10" rx="4" fill="#0284c7"/>
+                    <polygon points="183,85 203,85 215,130 171,130" fill="#fef08a" opacity="0.7"/>
+                    <text x="120" y="155" text-anchor="middle" font-size="10" fill="#334155" font-weight="bold">PJU Tenaga Surya</text>
+                </svg>
+            `,
+            shoeSole: `
+                <svg viewBox="0 0 240 130" class="w-56 h-32 mx-auto">
+                    <path d="M30 65 C30 30, 95 25, 130 35 C165 45, 210 35, 210 65 C210 95, 165 85, 130 95 C95 105, 30 100, 30 65 Z" fill="#334155" stroke="#0f172a" stroke-width="3"/>
+                    <!-- Alur / Pola Kasar Sol Sepatu -->
+                    <g stroke="#facc15" stroke-width="3" stroke-linecap="round">
+                        <line x1="55" y1="45" x2="55" y2="85"/>
+                        <line x1="75" y1="40" x2="75" y2="90"/>
+                        <line x1="95" y1="42" x2="95" y2="88"/>
+                        <line x1="145" y1="48" x2="145" y2="82"/>
+                        <line x1="165" y1="45" x2="165" y2="85"/>
+                        <line x1="185" y1="45" x2="185" y2="85"/>
+                    </g>
+                    <text x="120" y="120" text-anchor="middle" font-size="11" fill="#334155" font-weight="bold">Pola Beralur pada Sol Sepatu</text>
+                </svg>
+            `,
+            magneticItems: `
+                <svg viewBox="0 0 280 120" class="w-full max-w-xs h-32 mx-auto">
+                    <!-- 1. Paku Besi -->
+                    <g transform="translate(20,25)">
+                        <rect x="10" y="20" width="35" height="6" fill="#64748b"/>
+                        <rect x="6" y="16" width="5" height="14" fill="#475569"/>
+                        <polygon points="45,20 53,23 45,26" fill="#64748b"/>
+                        <text x="28" y="55" text-anchor="middle" font-size="10" font-weight="bold">1. Paku Besi</text>
+                    </g>
+                    <!-- 2. Penghapus Karet -->
+                    <g transform="translate(88,25)">
+                        <rect x="10" y="12" width="32" height="20" rx="4" fill="#f43f5e"/>
+                        <rect x="26" y="12" width="16" height="20" rx="2" fill="#e2e8f0"/>
+                        <text x="26" y="55" text-anchor="middle" font-size="10" font-weight="bold">2. Penghapus</text>
+                    </g>
+                    <!-- 3. Peniti Baja -->
+                    <g transform="translate(155,25)">
+                        <rect x="10" y="16" width="34" height="12" rx="6" fill="none" stroke="#475569" stroke-width="3"/>
+                        <text x="27" y="55" text-anchor="middle" font-size="10" font-weight="bold">3. Peniti</text>
+                    </g>
+                    <!-- 4. Penggaris Plastik -->
+                    <g transform="translate(215,25)">
+                        <rect x="8" y="15" width="40" height="14" rx="2" fill="#38bdf8" opacity="0.8"/>
+                        <text x="28" y="55" text-anchor="middle" font-size="10" font-weight="bold">4. Plastik</text>
+                    </g>
+                </svg>
+            `,
+            magnetPoles: `
+                <svg viewBox="0 0 300 130" class="w-full max-w-sm h-36 mx-auto">
+                    <!-- Gambar 1: U - S ketemu U - S (Saling berhadapan S dan U) -->
+                    <g transform="translate(10,10)">
+                        <text x="65" y="12" text-anchor="middle" font-size="10" font-weight="bold">Pasangan (1)</text>
+                        <rect x="5" y="18" width="28" height="18" fill="#ef4444"/><text x="19" y="31" text-anchor="middle" fill="#fff" font-size="10" font-weight="bold">U</text>
+                        <rect x="33" y="18" width="28" height="18" fill="#3b82f6"/><text x="47" y="31" text-anchor="middle" fill="#fff" font-size="10" font-weight="bold">S</text>
+                        <rect x="70" y="18" width="28" height="18" fill="#ef4444"/><text x="84" y="31" text-anchor="middle" fill="#fff" font-size="10" font-weight="bold">U</text>
+                        <rect x="98" y="18" width="28" height="18" fill="#3b82f6"/><text x="112" y="31" text-anchor="middle" fill="#fff" font-size="10" font-weight="bold">S</text>
+                    </g>
+                    <!-- Gambar 2: U - S ketemu S - U (S ketemu S) -->
+                    <g transform="translate(160,10)">
+                        <text x="65" y="12" text-anchor="middle" font-size="10" font-weight="bold">Pasangan (2)</text>
+                        <rect x="5" y="18" width="28" height="18" fill="#ef4444"/><text x="19" y="31" text-anchor="middle" fill="#fff" font-size="10" font-weight="bold">U</text>
+                        <rect x="33" y="18" width="28" height="18" fill="#3b82f6"/><text x="47" y="31" text-anchor="middle" fill="#fff" font-size="10" font-weight="bold">S</text>
+                        <rect x="70" y="18" width="28" height="18" fill="#3b82f6"/><text x="84" y="31" text-anchor="middle" fill="#fff" font-size="10" font-weight="bold">S</text>
+                        <rect x="98" y="18" width="28" height="18" fill="#ef4444"/><text x="112" y="31" text-anchor="middle" fill="#fff" font-size="10" font-weight="bold">U</text>
+                    </g>
+                    <!-- Gambar 3: S - U ketemu U - S (U ketemu U) -->
+                    <g transform="translate(10,70)">
+                        <text x="65" y="12" text-anchor="middle" font-size="10" font-weight="bold">Pasangan (3)</text>
+                        <rect x="5" y="18" width="28" height="18" fill="#3b82f6"/><text x="19" y="31" text-anchor="middle" fill="#fff" font-size="10" font-weight="bold">S</text>
+                        <rect x="33" y="18" width="28" height="18" fill="#ef4444"/><text x="47" y="31" text-anchor="middle" fill="#fff" font-size="10" font-weight="bold">U</text>
+                        <rect x="70" y="18" width="28" height="18" fill="#ef4444"/><text x="84" y="31" text-anchor="middle" fill="#fff" font-size="10" font-weight="bold">U</text>
+                        <rect x="98" y="18" width="28" height="18" fill="#3b82f6"/><text x="112" y="31" text-anchor="middle" fill="#fff" font-size="10" font-weight="bold">S</text>
+                    </g>
+                    <!-- Gambar 4: S - U ketemu S - U (U ketemu S) -->
+                    <g transform="translate(160,70)">
+                        <text x="65" y="12" text-anchor="middle" font-size="10" font-weight="bold">Pasangan (4)</text>
+                        <rect x="5" y="18" width="28" height="18" fill="#3b82f6"/><text x="19" y="31" text-anchor="middle" fill="#fff" font-size="10" font-weight="bold">S</text>
+                        <rect x="33" y="18" width="28" height="18" fill="#ef4444"/><text x="47" y="31" text-anchor="middle" fill="#fff" font-size="10" font-weight="bold">U</text>
+                        <rect x="70" y="18" width="28" height="18" fill="#3b82f6"/><text x="84" y="31" text-anchor="middle" fill="#fff" font-size="10" font-weight="bold">S</text>
+                        <rect x="98" y="18" width="28" height="18" fill="#ef4444"/><text x="112" y="31" text-anchor="middle" fill="#fff" font-size="10" font-weight="bold">U</text>
+                    </g>
+                </svg>
+            `,
+            mapComponents: `
+                <svg viewBox="0 0 280 160" class="w-full max-w-xs h-40 mx-auto">
+                    <!-- Garis tepi peta -->
+                    <rect x="10" y="10" width="260" height="140" fill="#fefce8" stroke="#334155" stroke-width="3"/>
+                    <!-- 1. Judul Peta -->
+                    <rect x="70" y="16" width="140" height="18" rx="4" fill="#0284c7"/>
+                    <text x="140" y="28" text-anchor="middle" fill="#fff" font-size="9" font-weight="bold">1. PETA KABUPATEN CILACAP</text>
+                    <!-- Pulau / Wilayah -->
+                    <path d="M40 70 Q90 50 150 75 T210 90 L190 125 Q110 120 45 105 Z" fill="#86efac" stroke="#16a34a" stroke-width="2"/>
+                    <!-- 2. Arah Mata Angin -->
+                    <g transform="translate(35,45)">
+                        <line x1="0" y1="-12" x2="0" y2="12" stroke="#dc2626" stroke-width="2"/>
+                        <line x1="-10" y1="0" x2="10" y2="0" stroke="#334155" stroke-width="2"/>
+                        <text x="0" y="-14" text-anchor="middle" font-size="8" font-weight="bold" fill="#dc2626">U (2)</text>
+                    </g>
+                    <!-- 3. Legenda (Kotak keterangan simbol) -->
+                    <rect x="195" y="102" width="68" height="40" fill="#fff" stroke="#475569" stroke-width="1.5"/>
+                    <text x="229" y="113" text-anchor="middle" font-size="8" font-weight="bold" fill="#0f172a">3. LEGENDA</text>
+                    <circle cx="206" cy="123" r="3" fill="#dc2626"/><text x="234" y="126" text-anchor="middle" font-size="7">Ibu Kota</text>
+                    <line x1="202" y1="134" x2="212" y2="134" stroke="#0284c7" stroke-width="2"/><text x="234" y="136" text-anchor="middle" font-size="7">Sungai</text>
+                </svg>
+            `,
+            greenhouse: `
+                <svg viewBox="0 0 280 150" class="w-full max-w-xs h-36 mx-auto">
+                    <!-- Lapisan Atmosfer Gas Rumah Kaca -->
+                    <path d="M10 35 Q140 15 270 35" fill="none" stroke="#94a3b8" stroke-width="6" stroke-dasharray="6,4"/>
+                    <text x="140" y="18" text-anchor="middle" font-size="9" fill="#475569" font-weight="bold">Lapisan Gas Rumah Kaca (CO₂, Metana)</text>
+                    <!-- Matahari -->
+                    <circle cx="40" cy="45" r="16" fill="#facc15"/>
+                    <!-- Permukaan Bumi -->
+                    <rect x="10" y="120" width="260" height="22" rx="4" fill="#22c55e"/>
+                    <!-- Pabrik & Kendaraan -->
+                    <rect x="45" y="95" width="35" height="25" fill="#64748b"/>
+                    <rect x="52" y="78" width="8" height="17" fill="#475569"/>
+                    <circle cx="56" cy="70" r="6" fill="#cbd5e1"/>
+                    <!-- Panah Sinar Matahari Masuk & Terperangkap -->
+                    <path d="M60 55 L125 118" stroke="#f59e0b" stroke-width="3"/>
+                    <path d="M125 118 L175 38" stroke="#ef4444" stroke-width="3"/>
+                    <path d="M175 38 L220 118" stroke="#ef4444" stroke-width="3" stroke-dasharray="4"/>
+                    <text x="215" y="75" text-anchor="middle" font-size="9" fill="#dc2626" font-weight="bold">Panas Terperangkap</text>
+                </svg>
+            `,
+            earthLayers: `
+                <svg viewBox="0 0 240 150" class="w-56 h-36 mx-auto">
+                    <!-- Inti Dalam -->
+                    <circle cx="120" cy="135" r="30" fill="#fef08a"/>
+                    <!-- Inti Luar -->
+                    <path d="M65 135 A55 55 0 0 1 175 135" fill="none" stroke="#f97316" stroke-width="24"/>
+                    <!-- Mantel -->
+                    <path d="M35 135 A85 85 0 0 1 205 135" fill="none" stroke="#dc2626" stroke-width="26"/>
+                    <!-- Kerak Bumi (Lapisan Terluar) -->
+                    <path d="M18 135 A102 102 0 0 1 222 135" fill="none" stroke="#16a34a" stroke-width="10"/>
+                    <text x="120" y="24" text-anchor="middle" font-size="10" font-weight="bold" fill="#15803d">1. Kerak Bumi (Tempat Tinggal)</text>
+                    <text x="120" y="62" text-anchor="middle" font-size="9" font-weight="bold" fill="#fff">2. Mantel Bumi</text>
+                    <text x="120" y="92" text-anchor="middle" font-size="9" font-weight="bold" fill="#fff">3. Inti Luar</text>
+                    <text x="120" y="128" text-anchor="middle" font-size="9" font-weight="bold" fill="#854d0e">4. Inti Dalam</text>
+                </svg>
+            `,
+            plta: `
+                <svg viewBox="0 0 260 140" class="w-60 h-32 mx-auto">
+                    <!-- Bendungan -->
+                    <rect x="20" y="35" width="75" height="85" fill="#38bdf8"/>
+                    <polygon points="95,35 120,35 135,120 95,120" fill="#64748b"/>
+                    <!-- Aliran air memutar turbin -->
+                    <path d="M95 95 L155 105" stroke="#0284c7" stroke-width="8"/>
+                    <circle cx="165" cy="105" r="14" fill="#facc15" stroke="#b45309" stroke-width="3"/>
+                    <rect x="150" y="55" width="40" height="32" rx="4" fill="#e2e8f0" stroke="#475569" stroke-width="2"/>
+                    <text x="170" y="75" text-anchor="middle" font-size="9" font-weight="bold">Generator</text>
+                    <text x="57" y="75" text-anchor="middle" font-size="10" fill="#fff" font-weight="bold">Waduk / Air</text>
+                </svg>
+            `
+        };
+
+        // =========================================================================
+        // 2. BANK 40 SOAL PILIHAN GANDA SESUAI KISI-KISI ASAS 1 IPAS KELAS 4
+        // =========================================================================
+        const questions = [
+            // --- Soal 1 - 20: Sesuai langsung dengan indikator PG di Kisi-kisi ---
+            {
+                id: 1,
+                topic: "Perubahan Bentuk Energi",
+                illustration: illustrations.blender,
+                question: "Perhatikan gambar blender di atas! Ketika ibu menyalakan blender untuk membuat jus buah, perubahan bentuk energi yang terjadi pada alat tersebut adalah ....",
+                options: [
+                    "Energi listrik menjadi energi gerak",
+                    "Energi gerak menjadi energi listrik",
+                    "Energi listrik menjadi energi panas",
+                    "Energi kimia menjadi energi bunyi"
+                ],
+                answer: 0,
+                hint: "Perhatikan kabel blender yang dicolokkan ke stopkontak, lalu pisau di dalamnya berputar kencang menghaluskan buah.",
+                explanation: "Blender membutuhkan aliran listrik untuk memutar motor dan pisau di dalamnya. Jadi, terjadi perubahan dari energi listrik menjadi energi gerak."
+            },
+            {
+                id: 2,
+                topic: "Pemanfaatan Energi Matahari",
+                illustration: illustrations.solarLamp,
+                question: "Perhatikan gambar lampu penerangan jalan umum (PJU) di atas! Bagian lempengan biru di atas tiang berfungsi untuk ....",
+                options: [
+                    "Menangkap angin agar tiang lampu tidak roboh",
+                    "Menyerap energi cahaya matahari dan mengubahnya menjadi energi listrik",
+                    "Menampung air hujan untuk mendinginkan lampu",
+                    "Memantulkan cahaya bulan di malam hari"
+                ],
+                answer: 1,
+                hint: "Lempengan biru tersebut bernama panel surya (solar cell) yang memanfaatkan sinar matahari di siang hari.",
+                explanation: "Panel surya menangkap energi cahaya matahari pada siang hari dan mengubahnya menjadi energi listrik yang disimpan di baterai untuk menyalakan lampu pada malam hari."
+            },
+            {
+                id: 3,
+                topic: "Proses Fotosintesis",
+                question: "Bacalah informasi berikut!\n\"Tumbuhan hijau mampu membuat makanannya sendiri melalui proses fotosintesis. Proses ini berlangsung di bagian daun yang memiliki zat hijau daun (klorofil) dengan bantuan sinar matahari.\"\n\nBerdasarkan informasi tersebut, hasil utama dari proses fotosintesis yang sangat bermanfaat bagi pernapasan manusia dan hewan adalah ....",
+                options: [
+                    "Karbon dioksida dan air",
+                    "Karbohidrat (makanan) dan oksigen",
+                    "Nitrogen dan uap air",
+                    "Garam mineral dan tanah"
+                ],
+                answer: 1,
+                hint: "Ingatlah gas segar apa yang dikeluarkan tumbuhan pada siang hari dan dihirup oleh manusia.",
+                explanation: "Fotosintesis menghasilkan karbohidrat (glukosa/makanan bagi tumbuhan) serta gas oksigen (O₂) yang dilepaskan ke udara untuk pernapasan makhluk hidup."
+            },
+            {
+                id: 4,
+                topic: "Komponen Fotosintesis",
+                question: "Perhatikan data berikut!\n(1) Cahaya matahari\n(2) Oksigen\n(3) Karbon dioksida\n(4) Air dan mineral\n(5) Klorofil\n\nKomponen utama yang dibutuhkan tumbuhan agar dapat melakukan proses fotosintesis ditunjukkan oleh nomor ....",
+                options: [
+                    "(1), (2), (3), dan (4)",
+                    "(1), (3), (4), dan (5)",
+                    "(2), (3), (4), dan (5)",
+                    "(1), (2), (4), dan (5)"
+                ],
+                answer: 1,
+                hint: "Oksigen adalah HASIL fotosintesis, bukan bahan yang dibutuhkan. Jadi singkirkan nomor (2)!",
+                explanation: "Bahan dan syarat utama fotosintesis adalah cahaya matahari (1), karbon dioksida dari udara (3), air yang diserap akar (4), dan klorofil pada daun (5)."
+            },
+            {
+                id: 5,
+                topic: "Perilaku Hemat Energi",
+                question: "Perhatikan pernyataan-pernyataan berikut!\n1. Mematikan lampu kamar saat siang hari yang terang.\n2. Menyalakan televisi meski tidak ada yang menonton.\n3. Mencabut kabel pengisi daya (charger) ponsel setelah baterai penuh.\n4. Membuka pintu kulkas terlalu lama sambil bermain.\n\nPerilaku hemat energi ditunjukkan oleh nomor ....",
+                options: [
+                    "1 dan 2",
+                    "1 dan 3",
+                    "2 dan 4",
+                    "3 dan 4"
+                ],
+                answer: 1,
+                hint: "Pilihlah tindakan yang mengurangi pemakaian listrik yang tidak perlu.",
+                explanation: "Mematikan lampu di siang hari (1) dan mencabut charger saat baterai penuh (3) merupakan contoh nyata perilaku menghemat energi listrik."
+            },
+            {
+                id: 6,
+                topic: "Pengaruh Gaya terhadap Benda",
+                question: "Pada pelajaran Seni Rupa, Raka menekan, memijat, dan membentuk segumpal plastisin hingga berubah menjadi miniatur hewan gajah. Kegiatan Raka membuktikan bahwa gaya dapat ....",
+                options: [
+                    "Mengubah bentuk suatu benda",
+                    "Menghentikan benda yang bergerak",
+                    "Mengubah arah gerak benda",
+                    "Mempercepat laju benda"
+                ],
+                answer: 0,
+                hint: "Perhatikan apa yang terjadi pada plastisin setelah ditekan dan dipijat oleh tangan Raka.",
+                explanation: "Gaya otot yang diberikan tangan Raka saat menekan plastisin menyebabkan plastisin berubah wujud/bentuk menjadi miniatur gajah."
+            },
+            {
+                id: 7,
+                topic: "Gaya Gravitasi",
+                question: "Bumi memiliki gaya tarik yang menarik semua benda menuju pusat Bumi sehingga benda-benda tidak melayang di udara. Penerapan sifat gaya gravitasi dalam kehidupan sehari-hari ditunjukkan oleh peristiwa ....",
+                options: [
+                    "Jarum kompas selalu menunjuk arah utara dan selatan",
+                    "Buah mangga yang sudah matang jatuh ke tanah",
+                    "Ban sepeda berhenti saat tuas rem ditarik",
+                    "Kiper menepis bola yang mengarah ke gawang"
+                ],
+                answer: 1,
+                hint: "Cari peristiwa benda jatuh dari atas ke bawah menuju permukaan tanah.",
+                explanation: "Buah mangga jatuh ke bawah (tanah) karena adanya tarikan gaya gravitasi Bumi."
+            },
+            {
+                id: 8,
+                topic: "Pemanfaatan Gaya Gesek",
+                illustration: illustrations.shoeSole,
+                question: "Perhatikan gambar bagian bawah (sol) sepatu di atas! Bagian bawah sepatu sengaja dibuat memiliki pola beralur dan kasar dengan tujuan ....",
+                options: [
+                    "Memperkecil gaya gesek agar pemakainya bisa meluncur cepat",
+                    "Memperbesar gaya gesek agar pemakainya tidak mudah terpeleset saat berjalan",
+                    "Mengurangi berat sepatu saat dipakai berlari",
+                    "Membuat sepatu lebih mudah dibersihkan dari lumpur"
+                ],
+                answer: 1,
+                hint: "Bayangkan jika bagian bawah sepatu sangat licin dan halus saat berjalan di lantai basah.",
+                explanation: "Permukaan kasar dan beralur pada sol sepatu bertujuan memperbesar gaya gesek dengan lantai atau tanah sehingga kita tidak mudah tergelincir/terpeleset."
+            },
+            {
+                id: 9,
+                topic: "Benda Magnetik dan Nonmagnetik",
+                illustration: illustrations.magneticItems,
+                question: "Perhatikan keempat gambar benda di atas! Pasangan benda yang bersifat magnetis (dapat ditarik kuat oleh magnet) adalah ....",
+                options: [
+                    "1 dan 2",
+                    "1 dan 3",
+                    "2 dan 4",
+                    "3 dan 4"
+                ],
+                answer: 1,
+                hint: "Magnet menarik benda yang terbuat dari logam besi atau baja, bukan karet atau plastik.",
+                explanation: "Paku besi (1) dan peniti baja (3) terbuat dari logam feromagnetik sehingga dapat ditarik oleh magnet. Penghapus (karet) dan penggaris plastik bersifat nonmagnetik."
+            },
+            {
+                id: 10,
+                topic: "Sifat Kutub Magnet",
+                illustration: illustrations.magnetPoles,
+                question: "Perhatikan gambar 4 pasangan magnet batang yang saling didekatkan di atas! Pasangan magnet yang akan saling tarik-menarik ditunjukkan oleh nomor ....",
+                options: [
+                    "(1) dan (2)",
+                    "(1) dan (4)",
+                    "(2) dan (3)",
+                    "(3) dan (4)"
+                ],
+                answer: 1,
+                hint: "Ingat hukum kutub magnet: kutub yang BERBEDA (U bertemu S) akan tarik-menarik, sedangkan yang sama akan tolak-menolak.",
+                explanation: "Pada pasangan (1), kutub S bertemu kutub U. Pada pasangan (4), kutub U bertemu kutub S. Karena kutub tidak senama berdekatan, keduanya saling tarik-menarik."
+            },
+            {
+                id: 11,
+                topic: "Pemanfaatan Gaya Magnet",
+                question: "Perhatikan pernyataan berikut!\n(1) Ujung obeng dibuat bermagnet agar sekrup kecil mudah menempel dan tidak jatuh.\n(2) Pintu kulkas dapat menutup rapat karena dilengkapi karet berisi magnet.\n(3) Roda sepeda diberi pelumas agar berputar lebih lancar.\n(4) Kompas menggunakan jarum magnet untuk menunjukkan arah mata angin.\n\nPemanfaatan gaya magnet dalam kehidupan sehari-hari ditunjukkan oleh nomor ....",
+                options: [
+                    "(1), (2), dan (3)",
+                    "(1), (2), dan (4)",
+                    "(1), (3), dan (4)",
+                    "(2), (3), dan (4)"
+                ],
+                answer: 1,
+                hint: "Pemberian pelumas pada roda sepeda berkaitan dengan gaya gesek, bukan gaya magnet.",
+                explanation: "Ujung obeng, pintu kulkas, dan jarum kompas memanfaatkan gaya magnet. Pelumas roda bertujuan memperkecil gaya gesek."
+            },
+            {
+                id: 12,
+                topic: "Fungsi Peta",
+                question: "Keluarga Siti hendak berlibur ke Museum Batiks di luar kota. Ayah membuka aplikasi peta digital di ponselnya untuk melihat rute jalan tercepat dan posisi museum tersebut. Berdasarkan cerita tersebut, fungsi utama peta adalah ....",
+                options: [
+                    "Menghitung jumlah penduduk di suatu provinsi",
+                    "Menunjukkan lokasi suatu tempat dan arah perjalanan di permukaan Bumi",
+                    "Memperkirakan suhu udara di dalam museum",
+                    "Mengukur kedalaman laut di sekitar pulau"
+                ],
+                answer: 1,
+                hint: "Perhatikan tujuan ayah Siti membuka peta digital sebelum berangkat ke museum.",
+                explanation: "Peta berfungsi menggambarkan permukaan Bumi pada bidang datar untuk menunjukkan letak/lokasi suatu tempat, jarak, dan arah perjalanan."
+            },
+            {
+                id: 13,
+                topic: "Skala Peta",
+                question: "Pada sebuah peta Provinsi Jawa Tengah tertulis skala 1 : 500.000. Arti dari skala peta tersebut adalah ....",
+                options: [
+                    "1 cm jarak pada peta mewakili 500.000 cm (5 km) jarak sebenarnya",
+                    "1 km jarak pada peta mewakili 500.000 km jarak sebenarnya",
+                    "500.000 cm jarak pada peta mewakili 1 cm jarak sebenarnya",
+                    "1 meter jarak pada peta sama dengan 500 meter jarak sebenarnya"
+                ],
+                answer: 0,
+                hint: "Satuan baku yang digunakan pada angka skala peta adalah sentimeter (cm).",
+                explanation: "Skala 1 : 500.000 berarti setiap 1 cm ukuran di atas peta mewakili 500.000 cm (atau 5 kilometer) jarak sesungguhnya di lapangan."
+            },
+            {
+                id: 14,
+                topic: "Komponen Peta",
+                illustration: illustrations.mapComponents,
+                question: "Perhatikan gambar peta sederhana beserta penomoran komponennya di atas! Nama komponen peta yang ditunjukkan oleh nomor 3 adalah ....",
+                options: [
+                    "Judul peta",
+                    "Orientasi (arah mata angin)",
+                    "Legenda",
+                    "Garis astronomis"
+                ],
+                answer: 2,
+                hint: "Lihat kotak kecil di pojok kanan bawah yang berisi keterangan arti simbol titik merah dan garis biru.",
+                explanation: "Komponen nomor 3 adalah Legenda, yaitu kolom keterangan yang menjelaskan arti dari simbol-simbol yang terdapat pada peta."
+            },
+            {
+                id: 15,
+                topic: "Keragaman Bentang Alam",
+                question: "Perhatikan ciri-ciri bentang alam berikut!\n(1) Aliran air tawar yang memanjang dari hulu di pegunungan menuju hilir di laut.\n(2) Genangan air sangat luas yang dikelilingi daratan.\n(3) Permukaan airnya bergerak mengikuti kemiringan tanah.\n(4) Airnya terasa asin dan memiliki gelombang besar.\n(5) Dimanfaatkan masyarakat untuk irigasi sawah dan transportasi air.\n\nCiri-ciri bentang alam perairan sungai ditunjukkan oleh nomor ....",
+                options: [
+                    "(1), (2), dan (4)",
+                    "(1), (3), dan (5)",
+                    "(2), (3), dan (4)",
+                    "(3), (4), dan (5)"
+                ],
+                answer: 1,
+                hint: "Sungai memiliki air tawar yang mengalir dari tempat tinggi ke rendah, bukan genangan tertutup atau air asin.",
+                explanation: "Sungai merupakan aliran air tawar memanjang dari hulu ke hilir (1), mengalir dari tempat tinggi ke rendah (3), dan bermanfaat untuk irigasi/transportasi (5)."
+            },
+            {
+                id: 16,
+                topic: "Bentang Alam Buatan",
+                question: "Bentang alam dibagi menjadi bentang alam alami dan bentang alam buatan manusia. Contoh bentang alam buatan yang dibangun manusia untuk menampung air dalam jumlah besar dan membangkitkan listrik adalah ....",
+                options: [
+                    "Gunung berapi dan lembah",
+                    "Waduk dan bendungan",
+                    "Selat dan teluk",
+                    "Sungai dan pantai"
+                ],
+                answer: 1,
+                hint: "Pilihlah kenampakan perairan yang sengaja dibuat oleh manusia, bukan terbentuk alami oleh alam.",
+                explanation: "Waduk dan bendungan adalah perairan buatan manusia yang berfungsi menampung air untuk irigasi, pencegahan banjir, dan PLTA."
+            },
+            {
+                id: 17,
+                topic: "Iklim Tropis Indonesia",
+                question: "Indonesia terletak di sekitar garis khatulistiwa sehingga beriklim tropis. Ciri utama iklim tropis dan pengaruhnya terhadap kehidupan masyarakat Indonesia adalah ....",
+                options: [
+                    "Memiliki empat musim sehingga penduduk harus memakai mantel tebal saat salju",
+                    "Mendapat sinar matahari sepanjang tahun dan memiliki dua musim (hujan dan kemarau)",
+                    "Suhu udara selalu di bawah nol derajat sepanjang tahun",
+                    "Hujan turun setiap hari tanpa pernah ada musim kemarau"
+                ],
+                answer: 1,
+                hint: "Negara di garis khatulistiwa selalu disinari matahari sepanjang tahun dan hanya mengenal musim hujan serta kemarau.",
+                explanation: "Wilayah beriklim tropis mendapat penyinaran matahari sepanjang tahun dengan suhu hangat serta memiliki dua musim, yaitu musim hujan dan kemarau."
+            },
+            {
+                id: 18,
+                topic: "Dampak Perubahan Iklim",
+                question: "Perubahan iklim menyebabkan musim kemarau berlangsung lebih panjang dari biasanya. Akibatnya, banyak lahan persawahan mengering dan petani mengalami gagal panen. Dampak langsung peristiwa tersebut bagi masyarakat adalah ....",
+                options: [
+                    "Harga beras dan bahan pangan naik karena persediaan berkurang",
+                    "Hasil tangkapan ikan di laut meningkat drastis",
+                    "Jumlah air bersih di sungai melimpah ruah",
+                    "Petani tidak perlu lagi mengolah tanah sawah"
+                ],
+                answer: 0,
+                hint: "Jika padi gagal panen, apa yang terjadi dengan persediaan beras di pasar?",
+                explanation: "Gagal panen akibat kekeringan menyebabkan produksi pangan menurun sehingga pasokan beras berkurang dan harganya meningkat di masyarakat."
+            },
+            {
+                id: 19,
+                topic: "Proses Efek Rumah Kaca",
+                illustration: illustrations.greenhouse,
+                question: "Perhatikan bagan proses efek rumah kaca di atas! Proses terjadinya efek rumah kaca yang menyebabkan suhu Bumi meningkat adalah ....",
+                options: [
+                    "Sinar matahari terhalang awan sehingga tidak sampai ke permukaan Bumi",
+                    "Panas matahari yang dipantulkan Bumi terperangkap oleh lapisan gas rumah kaca di atmosfer",
+                    "Air laut membeku seluruhnya karena suhu atmosfer turun drastis",
+                    "Lapisan ozon menyerap seluruh gas karbon dioksida dari pabrik"
+                ],
+                answer: 1,
+                hint: "Lihat tanda panah merah pada gambar yang memantul kembali ke Bumi setelah mengenai lapisan gas.",
+                explanation: "Sebagian panas matahari yang dipantulkan permukaan Bumi tertahan/terperangkap oleh gas-gas rumah kaca di atmosfer sehingga suhu Bumi menjadi lebih hangat (pemanasan global)."
+            },
+            {
+                id: 20,
+                topic: "Penyebab Efek Rumah Kaca",
+                question: "Meningkatnya efek rumah kaca dipicu oleh menumpuknya gas rumah kaca seperti karbon dioksida (CO₂) di atmosfer. Aktivitas manusia yang menjadi penyebab utama meningkatnya gas tersebut adalah ....",
+                options: [
+                    "Menanam pohon di hutan gundul dan taman kota",
+                    "Penggunaan bahan bakar fosil pada kendaraan bermotor dan asap pabrik secara berlebihan",
+                    "Menggunakan sepeda saat pergi ke sekolah",
+                    "Membuat kompos dari sampah daun kering"
+                ],
+                answer: 1,
+                hint: "Cari kegiatan yang menghasilkan banyak asap pembakaran minyak bumi atau batu bara.",
+                explanation: "Pembakaran bahan bakar fosil (bensin, solar, batu bara) oleh kendaraan bermotor dan pabrik melepaskan gas karbon dioksida dalam jumlah besar ke udara."
+            },
+
+            // --- Soal 21 - 35: Diadaptasi dari indikator nomor 21-35 Kisi-kisi menjadi PG ---
+            {
+                id: 21,
+                topic: "Manfaat Fotosintesis",
+                question: "Tumbuhan sangat berjasa bagi kelangsungan hidup di Bumi. Melalui proses fotosintesis di siang hari, tumbuhan menyerap gas karbon dioksida dan melepaskan gas .... yang sangat dibutuhkan manusia dan hewan untuk bernapas.",
+                options: [
+                    "Oksigen",
+                    "Nitrogen",
+                    "Karbon monoksida",
+                    "Helium"
+                ],
+                answer: 0,
+                hint: "Gas ini dilambangkan dengan O₂ dan membuat udara di bawah pohon terasa sejuk dan segar.",
+                explanation: "Gas yang dihasilkan tumbuhan saat fotosintesis dan dihirup manusia serta hewan untuk bernapas adalah gas oksigen (O₂)."
+            },
+            {
+                id: 22,
+                topic: "Pembangkit Listrik Tenaga Air",
+                illustration: illustrations.plta,
+                question: "Perhatikan gambar pembangkit listrik di atas! Sumber tenaga utama yang digunakan untuk memutar turbin pada pembangkit listrik tersebut adalah ....",
+                options: [
+                    "Uap panas bumi",
+                    "Aliran air yang deras dari bendungan",
+                    "Hembusan angin pantai",
+                    "Pembakaran batu bara"
+                ],
+                answer: 1,
+                hint: "Perhatikan bagian berwarna biru bertuliskan 'Waduk / Air' yang mengalir menabrak kincir/turbin.",
+                explanation: "Gambar tersebut adalah Pembangkit Listrik Tenaga Air (PLTA) yang memanfaatkan energi gerak aliran air dari bendungan untuk memutar turbin dan generator."
+            },
+            {
+                id: 23,
+                topic: "Gaya Gesek dalam Aktivitas",
+                question: "Saat kamu menulis di buku menggunakan pensil, ujung grafit pensil bergesekan dengan permukaan kertas sehingga meninggalkan goresan tulisan. Hal ini menunjukkan bahwa gaya gesek bermanfaat untuk ....",
+                options: [
+                    "Mengikis ujung pensil sehingga tulisan dapat menempel pada kertas",
+                    "Membuat kertas menjadi licin dan mengilap",
+                    "Menghilangkan tulisan yang salah pada buku",
+                    "Mempercepat gerakan tangan tanpa menyentuh kertas"
+                ],
+                answer: 0,
+                hint: "Bayangkan jika kamu menulis dengan pensil di atas kaca yang sangat licin—tulisannya tidak akan terlihat!",
+                explanation: "Gaya gesek antara ujung pensil dan serat kertas mengikis grafit pensil sehingga tertinggal menjadi goresan tulisan yang jelas."
+            },
+            {
+                id: 24,
+                topic: "Interaksi Kutub Magnet Sejenis",
+                question: "Dina melakukan percobaan dengan mendekatkan kutub Utara magnet A ke kutub Utara magnet B. Ketika kedua kutub tersebut didekatkan, terasa ada dorongan yang membuat kedua magnet saling menjauh. Kesimpulan dari percobaan Dina adalah ....",
+                options: [
+                    "Kutub magnet yang sejenis akan saling tolak-menolak",
+                    "Kutub magnet yang sejenis akan saling tarik-menarik",
+                    "Magnet hanya dapat menarik benda dari plastik",
+                    "Kutub Utara magnet tidak memiliki gaya tarik"
+                ],
+                answer: 0,
+                hint: "Kutub Utara bertemu kutub Utara artinya dua kutub yang sama/sejenis.",
+                explanation: "Sifat dasar magnet adalah apabila dua kutub yang senama/sejenis didekatkan (U-U atau S-S), maka keduanya akan saling tolak-menolak."
+            },
+            {
+                id: 25,
+                topic: "Simbol Peta",
+                question: "Pada sebuah peta terdapat gambar garis biru berkelok-kelok, segitiga merah untuk gunung berapi, dan kotak kecil untuk ibu kota kabupaten. Gambar-gambar kecil yang mewakili kenampakan alam atau buatan di permukaan Bumi tersebut dinamakan ....",
+                options: [
+                    "Simbol peta",
+                    "Skala peta",
+                    "Insert peta",
+                    "Garis tepi"
+                ],
+                answer: 0,
+                hint: "Tanda atau gambar perwakilan pada peta disebut ....",
+                explanation: "Simbol peta adalah tanda atau gambar yang mewakili kenampakan yang ada pada permukaan Bumi sebenarnya (seperti gunung, sungai, jalan, kota)."
+            },
+            {
+                id: 26,
+                topic: "Jenis Peta Khusus (Tematik)",
+                question: "Untuk menghadapi potensi bencana tsunami di wilayah pesisir, Badan Penanggulangan Bencana Daerah (BPBD) membuat peta khusus yang menampilkan titik kumpul aman dan jalur evakuasi warga. Peta yang hanya menampilkan tema atau tujuan khusus seperti ini disebut ....",
+                options: [
+                    "Peta umum",
+                    "Peta tematik (peta khusus)",
+                    "Peta dunia",
+                    "Globe"
+                ],
+                answer: 1,
+                hint: "Peta yang dibuat berdasarkan tema tertentu (misalnya tema jalur evakuasi bencana atau curah hujan).",
+                explanation: "Peta tematik adalah peta yang menggambarkan informasi dengan tema khusus tertentu, seperti peta jalur evakuasi bencana, peta kepadatan penduduk, atau peta hasil tambang."
+            },
+            {
+                id: 27,
+                topic: "Lapisan Bumi",
+                illustration: illustrations.earthLayers,
+                question: "Perhatikan gambar penampang lapisan Bumi di atas! Lapisan terluar Bumi yang berupa daratan dan dasar lautan serta menjadi tempat tinggal manusia, hewan, dan tumbuhan ditunjukkan oleh nomor ....",
+                options: [
+                    "1 (Kerak Bumi)",
+                    "2 (Mantel Bumi)",
+                    "3 (Inti Luar)",
+                    "4 (Inti Dalam)"
+                ],
+                answer: 0,
+                hint: "Kita berpijak di bagian paling luar bola Bumi.",
+                explanation: "Kerak Bumi (nomor 1) adalah lapisan paling luar Bumi yang dingin dan padat, tempat seluruh makhluk hidup tinggal."
+            },
+            {
+                id: 28,
+                topic: "Iklim dan Musim di Indonesia",
+                question: "Dalam beberapa minggu terakhir, langit sering mendung, angin bertiup cukup kencang dari arah barat, dan hujan turun hampir setiap sore sehingga petani mulai menanam padi di sawah tadah hujan. Kondisi tersebut menandakan wilayah tersebut sedang mengalami musim ....",
+                options: [
+                    "Penghujan",
+                    "Kemarau",
+                    "Gugur",
+                    "Semi"
+                ],
+                answer: 0,
+                hint: "Perhatikan kata kunci 'hujan turun hampir setiap sore' dan petani mulai menanam padi.",
+                explanation: "Curah hujan yang tinggi disertai angin muson barat menandakan terjadinya musim penghujan di Indonesia (umumnya berlangsung sekitar Oktober–Maret)."
+            },
+            {
+                id: 29,
+                topic: "Dampak Pemanasan Global di Kutub",
+                question: "Peningkatan gas rumah kaca menyebabkan suhu rata-rata Bumi terus naik (pemanasan global). Dampak berbahaya yang terjadi di wilayah kutub Utara dan kutub Selatan akibat kondisi ini adalah ....",
+                options: [
+                    "Lapisan es di kutub mencair sehingga permukaan air laut naik",
+                    "Lapisan es di kutub semakin tebal dan membekukan samudra",
+                    "Wilayah kutub berubah menjadi hutan hujan tropis",
+                    "Air laut di sekitar kutub surut hingga kering"
+                ],
+                answer: 0,
+                hint: "Apa yang terjadi pada es batu jika suhu di sekitarnya semakin panas?",
+                explanation: "Pemanasan global menyebabkan suhu di daerah kutub meningkat sehingga gunung-gunung es mencair dan memicu naiknya permukaan air laut dunia."
+            },
+            {
+                id: 30,
+                topic: "Aktivitas Penyebab Polusi Udara",
+                question: "Di kota-kota besar, kemacetan lalu lintas terjadi setiap pagi dan sore hari. Ribuan mobil dan sepeda motor mengeluarkan asap knalpot secara bersamaan. Aktivitas tersebut menyebabkan polusi udara karena meningkatnya gas ....",
+                options: [
+                    "Karbon dioksida (CO₂) dan karbon monoksida (CO)",
+                    "Oksigen (O₂) murni",
+                    "Uap air bersih",
+                    "Gas oksigen dan ozon"
+                ],
+                answer: 0,
+                hint: "Asap pembakaran kendaraan bermotor mengandung gas karbon berbahaya.",
+                explanation: "Asap kendaraan bermotor mengandung gas karbon dioksida (CO₂) dan karbon monoksida (CO) yang mencemari udara dan memperparah efek rumah kaca."
+            },
+            {
+                id: 31,
+                topic: "Analisis Perubahan Energi Elektronik",
+                question: "Di rumah Dayu terdapat tiga alat elektronik: (1) Setrika listrik, (2) Kipas angin, dan (3) Radio. Urutan perubahan energi yang tepat saat ketiga alat tersebut dinyalakan adalah ....",
+                options: [
+                    "(1) Listrik → panas; (2) Listrik → gerak; (3) Listrik → bunyi",
+                    "(1) Listrik → gerak; (2) Listrik → panas; (3) Listrik → cahaya",
+                    "(1) Panas → listrik; (2) Gerak → listrik; (3) Bunyi → listrik",
+                    "(1) Listrik → bunyi; (2) Listrik → cahaya; (3) Listrik → panas"
+                ],
+                answer: 0,
+                hint: "Setrika membuat baju panas/rapi, kipas berputar menghasilkan angin, radio mengeluarkan suara.",
+                explanation: "Ketiganya menggunakan energi listrik: setrika mengubahnya menjadi panas, kipas angin menjadi gerak, dan radio menjadi bunyi."
+            },
+            {
+                id: 32,
+                topic: "Gaya Gesek di Lingkungan Sekolah",
+                question: "Perhatikan aktivitas siswa di sekolah berikut:\n1. Budi menghapus tulisan kapur di papan tulis menggunakan penghapus papan.\n2. Ani menjatuhkan bola basket dari lantai dua ke lapangan.\n3. Edo mengerem sepedanya saat tiba di gerbang sekolah.\n4. Siti menempelkan hiasan magnet di pintu lemari besi kelas.\n\nAktivitas yang memanfaatkan gaya gesek ditunjukkan oleh nomor ....",
+                options: [
+                    "1 dan 3",
+                    "1 dan 2",
+                    "2 dan 4",
+                    "3 dan 4"
+                ],
+                answer: 0,
+                hint: "Gaya gesek terjadi saat dua permukaan benda saling bersentuhan dan bergesekan.",
+                explanation: "Menghapus papan tulis (1) dan mengerem sepeda (3) memanfaatkan gaya gesek antar dua permukaan benda. Nomor (2) adalah gravitasi dan (4) adalah gaya magnet."
+            },
+            {
+                id: 33,
+                topic: "Keunggulan Peta Digital",
+                question: "Saat ini banyak pengendara lebih memilih menggunakan peta digital di ponsel pintar dibandingkan peta kertas konvensional karena ....",
+                options: [
+                    "Peta digital dapat menunjukkan posisi pengguna secara langsung (real-time) dan memberi petunjuk arah suara",
+                    "Peta digital tidak membutuhkan baterai maupun sinyal internet",
+                    "Peta kertas dapat memperbesar tampilan jalan secara otomatis",
+                    "Peta digital hanya bisa digunakan di dalam rumah"
+                ],
+                answer: 0,
+                hint: "Pikirkan kemudahan fitur GPS pada aplikasi peta di ponsel saat kita sedang bepergian.",
+                explanation: "Peta digital lebih efektif saat bernavigasi karena terhubung dengan GPS yang dapat melacak posisi secara real-time, memberikan panduan suara, dan memperbarui kondisi lalu lintas."
+            },
+            {
+                id: 34,
+                topic: "Kelestarian Bentang Alam & Mitigasi",
+                question: "Penebangan hutan secara liar di daerah perbukitan menyebabkan bukit menjadi gundul. Saat hujan deras turun, air tidak terserap tanah sehingga memicu bencana tanah longsor. Solusi paling tepat untuk memulihkan kondisi bukit tersebut adalah ....",
+                options: [
+                    "Melakukan reboisasi (penanaman hutan kembali) dan membuat terasering",
+                    "Membakar sisa-sisa akar pohon agar tanah rata",
+                    "Membangun pusat perbelanjaan di lereng bukit",
+                    "Menggali pasir di kaki bukit secara terus-menerus"
+                ],
+                answer: 0,
+                hint: "Akar pohon berfungsi kuat mengikat tanah dan menyerap air hujan.",
+                explanation: "Reboisasi (penanaman kembali) mengembalikan tutupan pohon yang akarnya mampu menahan tanah, sementara terasering mengurangi kecepatan aliran air di lereng."
+            },
+            {
+                id: 35,
+                topic: "Aksi Mengurangi Emisi Karbon",
+                question: "Jarak rumah Bagas ke sekolah hanya 400 meter. Bagas memilih berangkat ke sekolah dengan berjalan kaki atau bersepeda dibandingkan diantar menggunakan sepeda motor. Dampak positif perilaku Bagas bagi lingkungan adalah ....",
+                options: [
+                    "Mengurangi emisi gas karbon dioksida (CO₂) dan menjaga udara tetap bersih",
+                    "Menambah kemacetan di jalan raya sekitar sekolah",
+                    "Memboroskan cadangan bahan bakar minyak bumi",
+                    "Meningkatkan suhu udara di lingkungan sekolah"
+                ],
+                answer: 0,
+                hint: "Sepeda dan berjalan kaki tidak mengeluarkan asap kendaraan bermotor.",
+                explanation: "Berjalan kaki dan bersepeda merupakan transportasi ramah lingkungan karena tidak membakar bahan bakar fosil sehingga mengurangi polusi udara dan emisi CO₂."
+            },
+
+            // --- Soal 36 - 40: Pengayaan sesuai Capaian Pembelajaran & Materi Inti Kisi-kisi ---
+            {
+                id: 36,
+                topic: "Transformasi Energi di Rumah",
+                question: "Saat listrik di rumah padam pada malam hari, ayah menyalakan lilin agar ruangan kembali terang. Perubahan energi yang terjadi pada lilin yang menyala adalah ....",
+                options: [
+                    "Energi kimia menjadi energi cahaya dan energi panas",
+                    "Energi listrik menjadi energi cahaya dan energi gerak",
+                    "Energi panas menjadi energi kimia dan energi bunyi",
+                    "Energi gerak menjadi energi cahaya dan energi listrik"
+                ],
+                answer: 0,
+                hint: "Bahan lilin menyimpan energi kimia yang terbakar oleh sumbu.",
+                explanation: "Lilin mengandung energi kimia. Ketika sumbu dibakar, energi kimia berubah menjadi energi cahaya (menerangi ruangan) dan energi panas."
+            },
+            {
+                id: 37,
+                topic: "Gaya Otot dan Gaya Dorong",
+                question: "Seorang penjaga gawang menangkap bola yang ditendang keras ke arah gawang sehingga bola berhenti di pelukannya. Peristiwa ini menunjukkan bahwa gaya dapat ....",
+                options: [
+                    "Mengubah benda bergerak menjadi diam",
+                    "Mengubah benda diam menjadi bergerak",
+                    "Mengubah warna permukaan bola",
+                    "Menambah berat bola yang melaju"
+                ],
+                answer: 0,
+                hint: "Awalnya bola bergerak kencang, lalu setelah ditangkap menjadi berhenti.",
+                explanation: "Gaya yang diberikan tangan penjaga gawang menahan laju bola sehingga benda yang semula bergerak menjadi berhenti (diam)."
+            },
+            {
+                id: 38,
+                topic: "Membuat Magnet Sederhana",
+                question: "Beni menggosok-gosokkan sebuah paku besi dengan magnet batang secara searah sebanyak 30 kali. Setelah itu, ujung paku didekatkan pada klip kertas dan klip kertas pun menempel. Cara pembuatan magnet yang dilakukan Beni disebut cara ....",
+                options: [
+                    "Menggosok",
+                    "Induksi",
+                    "Elektromagnetik (arus listrik)",
+                    "Pendinginan"
+                ],
+                answer: 0,
+                hint: "Perhatikan kata kerja yang dilakukan Beni pada paku besi dan magnet batang.",
+                explanation: "Ada tiga cara membuat magnet: menggosok, induksi, dan elektromagnetik. Beni melakukannya dengan cara menggosokkan magnet secara searah."
+            },
+            {
+                id: 39,
+                topic: "Kenampakan Alam Daratan",
+                question: "Wilayah daratan yang memiliki ketinggian lebih dari 500 meter di atas permukaan laut, berudara sejuk, dan banyak dimanfaatkan penduduk untuk perkebunan teh serta sayuran adalah ....",
+                options: [
+                    "Dataran tinggi",
+                    "Dataran rendah",
+                    "Pantai",
+                    "Rawa"
+                ],
+                answer: 0,
+                hint: "Perkebunan teh seperti di Puncak atau Dieng berada di wilayah yang tinggi dan sejuk.",
+                explanation: "Dataran tinggi adalah wilayah daratan luas pada ketinggian di atas 500 mdpl yang beriklim sejuk dan cocok untuk perkebunan teh, kopi, dan sayuran."
+            },
+            {
+                id: 40,
+                topic: "Mitigasi Perubahan Iklim di Rumah",
+                question: "Salah satu cara sederhana yang dapat dilakukan siswa kelas 4 di rumah untuk membantu mengurangi pemanasan global adalah ....",
+                options: [
+                    "Membawa botol minum dan kotak bekal sendiri untuk mengurangi sampah plastik",
+                    "Membakar sampah plastik di halaman rumah setiap sore",
+                    "Menyalakan pendingin ruangan (AC) dengan jendela terbuka lebar",
+                    "Membiarkan keran air mengalir terus setelah mencuci tangan"
+                ],
+                answer: 0,
+                hint: "Pilih kebiasaan ramah lingkungan yang mengurangi limbah dan hemat energi.",
+                explanation: "Membawa botol minum dan kotak bekal sendiri mengurangi timbunan sampah plastik yang proses produksi maupun pembakarannya menghasilkan gas rumah kaca."
+            }
+        ];
+
+        // =========================================================================
+        // 3. STATE APLIKASI & EFEK SUARA (Tone.js)
+        // =========================================================================
+        let currentIdx = 0;
+        let userAnswers = new Array(questions.length).fill(null); // Menyimpan indeks pilihan siswa (0-3)
+        let studentName = "";
+        let soundEnabled = true;
+        let synth = null;
+
+        // Inisialisasi Tone.js secara aman saat interaksi pertama
+        function playFeedbackSound(isCorrect) {
+            if (!soundEnabled) return;
+            try {
+                if (!synth) {
+                    synth = new Tone.PolySynth(Tone.Synth).toDestination();
+                    synth.volume.value = -8;
+                }
+                if (Tone.context.state !== 'running') {
+                    Tone.start();
+                }
+                const now = Tone.now();
+                if (isCorrect) {
+                    // Nada ceria naik (C5 - E5 - G5)
+                    synth.triggerAttackRelease("C5", "16n", now);
+                    synth.triggerAttackRelease("E5", "16n", now + 0.08);
+                    synth.triggerAttackRelease("G5", "8n", now + 0.16);
+                } else {
+                    // Nada lembut rendah (E4 - C4)
+                    synth.triggerAttackRelease("E4", "16n", now);
+                    synth.triggerAttackRelease("C4", "8n", now + 0.12);
+                }
+            } catch (err) {
+                console.warn("Audio tidak aktif:", err);
+            }
+        }
+
+        function toggleSound() {
+            soundEnabled = !soundEnabled;
+            const icon = document.getElementById("soundIcon");
+            if (soundEnabled) {
+                icon.className = "fa-solid fa-volume-high text-sky-600";
+            } else {
+                icon.className = "fa-solid fa-volume-xmark text-slate-400";
+            }
+        }
+
+        // =========================================================================
+        // 4. NAVIGASI MODAL, HOME, & FULLSCREEN
+        // =========================================================================
+        function closeWelcomeModal() {
+            const modal = document.getElementById("welcomeModal");
+            modal.classList.add("hidden");
+            try {
+                if (Tone.context.state !== 'running') Tone.start();
+            } catch (e) {}
+        }
+
+        function goHome() {
+            document.getElementById("homeView").classList.remove("hidden");
+            document.getElementById("quizView").classList.add("hidden");
+            document.getElementById("resultView").classList.add("hidden");
+            document.getElementById("headerScoreBadge").classList.add("hidden");
+
+            const hasProgress = userAnswers.some(ans => ans !== null);
+            const resumeBtn = document.getElementById("resumeBtn");
+            const startBtnLabel = document.getElementById("startBtnLabel");
+            if (hasProgress) {
+                resumeBtn.classList.remove("hidden");
+                startBtnLabel.textContent = "Mulai dari Awal";
+            } else {
+                resumeBtn.classList.add("hidden");
+                startBtnLabel.textContent = "Mulai Mengerjakan";
+            }
+        }
+
+        function toggleFullScreen() {
+            const icon = document.getElementById("fullscreenIcon");
+            if (!document.fullscreenElement) {
+                document.documentElement.requestFullscreen().then(() => {
+                    icon.className = "fa-solid fa-compress";
+                }).catch(err => {
+                    showNotice("Info Layar Penuh", "Browser atau perangkat ini membatasi mode layar penuh otomatis.");
+                });
+            } else {
+                if (document.exitFullscreen) {
+                    document.exitFullscreen().then(() => {
+                        icon.className = "fa-solid fa-expand";
+                    });
+                }
+            }
+        }
+
+        document.addEventListener("fullscreenchange", () => {
+            const icon = document.getElementById("fullscreenIcon");
+            if (document.fullscreenElement) {
+                icon.className = "fa-solid fa-compress";
+            } else {
+                icon.className = "fa-solid fa-expand";
+            }
+        });
+
+        // Modal notifikasi pengganti alert()/confirm()
+        function showNotice(title, message, onConfirm = null) {
+            document.getElementById("noticeTitle").textContent = title;
+            document.getElementById("noticeBody").textContent = message;
+            const cancelBtn = document.getElementById("noticeCancelBtn");
+            const confirmBtn = document.getElementById("noticeConfirmBtn");
+
+            if (onConfirm) {
+                cancelBtn.classList.remove("hidden");
+                confirmBtn.textContent = "Ya, Lanjutkan";
+                confirmBtn.onclick = () => {
+                    closeNoticeModal();
+                    onConfirm();
+                };
+            } else {
+                cancelBtn.classList.add("hidden");
+                confirmBtn.textContent = "Oke, Mengerti";
+                confirmBtn.onclick = closeNoticeModal;
+            }
+            document.getElementById("customNoticeModal").classList.remove("hidden");
+        }
+
+        function closeNoticeModal() {
+            document.getElementById("customNoticeModal").classList.add("hidden");
+        }
+
+        // =========================================================================
+        // 5. LOGIKA SIMULASI KUIS, AUTO-KOREKSI, PETUNJUK & PEMBAHASAN
+        // =========================================================================
+        function startQuiz() {
+            const inputVal = document.getElementById("studentNameInput").value.trim();
+            studentName = inputVal || "Anak Hebat Kelas 4";
+
+            // Reset jawaban jika memulai baru
+            userAnswers = new Array(questions.length).fill(null);
+            currentIdx = 0;
+
+            openQuizScreen();
+        }
+
+        function resumeQuiz() {
+            const inputVal = document.getElementById("studentNameInput").value.trim();
+            if (inputVal) studentName = inputVal;
+            openQuizScreen();
+        }
+
+        function openQuizScreen() {
+            document.getElementById("homeView").classList.add("hidden");
+            document.getElementById("resultView").classList.add("hidden");
+            document.getElementById("quizView").classList.remove("hidden");
+            document.getElementById("headerScoreBadge").classList.remove("hidden");
+
+            renderQuestionGrid();
+            renderQuestion(currentIdx);
+            updateProgressStats();
+        }
+
+        function renderQuestion(index) {
+            const q = questions[index];
+            currentIdx = index;
+
+            // Update badge nomor & materi
+            document.getElementById("qNumberBadge").textContent = `Soal ${index + 1} / ${questions.length}`;
+            document.getElementById("qTopicBadge").textContent = q.topic;
+
+            // Sembunyikan kotak petunjuk setiap berpindah soal
+            const hintBox = document.getElementById("hintBox");
+            hintBox.classList.add("hidden");
+            document.getElementById("hintText").textContent = q.hint;
+
+            // Ilustrasi SVG jika tersedia
+            const illContainer = document.getElementById("qIllustration");
+            if (q.illustration) {
+                illContainer.innerHTML = q.illustration;
+                illContainer.classList.remove("hidden");
+            } else {
+                illContainer.innerHTML = "";
+                illContainer.classList.add("hidden");
+            }
+
+            // Teks pertanyaan (mendukung baris baru)
+            const qTextEl = document.getElementById("qText");
+            qTextEl.innerHTML = q.question.split("\n").map(line => `<p>${line}</p>`).join("");
+
+            // Render tombol opsi A, B, C, D
+            const optionsContainer = document.getElementById("optionsContainer");
+            optionsContainer.innerHTML = "";
+            const letters = ["A", "B", "C", "D"];
+            const chosen = userAnswers[index];
+            const isAnswered = chosen !== null;
+
+            q.options.forEach((optText, optIdx) => {
+                const btn = document.createElement("button");
+                btn.disabled = isAnswered;
+
+                let baseClass = "option-btn w-full text-left p-4 rounded-2xl border-2 font-medium text-sm sm:text-base flex items-start gap-3.5 ";
+                let badgeClass = "w-8 h-8 rounded-xl flex items-center justify-center font-kid font-extrabold text-sm shrink-0 ";
+
+                if (!isAnswered) {
+                    baseClass += "bg-white border-slate-200 hover:border-sky-400 hover:bg-sky-50/60 text-slate-700 cursor-pointer";
+                    badgeClass += "bg-slate-100 text-slate-700";
+                } else {
+                    if (optIdx === q.answer) {
+                        // Jawaban yang benar selalu disorot hijau
+                        baseClass += "bg-emerald-50 border-emerald-500 text-emerald-900 font-semibold";
+                        badgeClass += "bg-emerald-500 text-white";
+                    } else if (optIdx === chosen && chosen !== q.answer) {
+                        // Pilihan siswa yang salah disorot merah
+                        baseClass += "bg-rose-50 border-rose-500 text-rose-900";
+                        badgeClass += "bg-rose-500 text-white";
+                    } else {
+                        baseClass += "bg-slate-50 border-slate-200 text-slate-400 opacity-75";
+                        badgeClass += "bg-slate-200 text-slate-500";
+                    }
+                }
+
+                btn.className = baseClass;
+                btn.innerHTML = `
+                    <span class="${badgeClass}">${letters[optIdx]}</span>
+                    <span class="pt-1 flex-grow">${optText}</span>
+                    ${isAnswered && optIdx === q.answer ? '<i class="fa-solid fa-circle-check text-emerald-600 text-xl pt-1"></i>' : ''}
+                    ${isAnswered && optIdx === chosen && chosen !== q.answer ? '<i class="fa-solid fa-circle-xmark text-rose-600 text-xl pt-1"></i>' : ''}
+                `;
+
+                btn.onclick = () => selectAnswer(optIdx);
+                optionsContainer.appendChild(btn);
+            });
+
+            // Tampilkan Auto-Koreksi & Pembahasan jika soal ini sudah dijawab
+            const feedbackBox = document.getElementById("feedbackBox");
+            if (isAnswered) {
+                const isRight = chosen === q.answer;
+                feedbackBox.classList.remove("hidden", "bg-emerald-50", "border-emerald-300", "bg-rose-50", "border-rose-300");
+
+                if (isRight) {
+                    feedbackBox.classList.add("bg-emerald-50", "border-emerald-300");
+                    document.getElementById("feedbackIcon").innerHTML = '<i class="fa-solid fa-face-laugh-beam text-emerald-600"></i>';
+                    document.getElementById("feedbackTitle").textContent = "Hebat! Jawabanmu Benar!";
+                    document.getElementById("feedbackTitle").className = "font-kid font-extrabold text-lg text-emerald-800";
+                } else {
+                    feedbackBox.classList.add("bg-rose-50", "border-rose-300");
+                    document.getElementById("feedbackIcon").innerHTML = '<i class="fa-solid fa-face-thinking text-rose-600"></i>';
+                    document.getElementById("feedbackTitle").textContent = `Kurang Tepat! Jawaban yang benar adalah ${letters[q.answer]}.`;
+                    document.getElementById("feedbackTitle").className = "font-kid font-extrabold text-lg text-rose-800";
+                }
+                document.getElementById("explanationText").textContent = q.explanation;
+            } else {
+                feedbackBox.classList.add("hidden");
+            }
+
+            // Atur status tombol Sebelumnya & Selanjutnya
+            document.getElementById("prevBtn").disabled = index === 0;
+            const nextBtnText = document.getElementById("nextBtnText");
+            if (index === questions.length - 1) {
+                nextBtnText.textContent = "Selesai";
+            } else {
+                nextBtnText.textContent = "Selanjutnya";
+            }
+
+            renderQuestionGrid();
+        }
+
+        function selectAnswer(optIdx) {
+            if (userAnswers[currentIdx] !== null) return; // Sudah dijawab
+
+            userAnswers[currentIdx] = optIdx;
+            const isCorrect = optIdx === questions[currentIdx].answer;
+            playFeedbackSound(isCorrect);
+
+            renderQuestion(currentIdx);
+            updateProgressStats();
+        }
+
+        function toggleHint() {
+            const hintBox = document.getElementById("hintBox");
+            hintBox.classList.toggle("hidden");
+        }
+
+        function prevQuestion() {
+            if (currentIdx > 0) {
+                renderQuestion(currentIdx - 1);
+            }
+        }
+
+        function nextQuestion() {
+            if (currentIdx < questions.length - 1) {
+                renderQuestion(currentIdx + 1);
+            } else {
+                finishQuiz();
+            }
+        }
+
+        function renderQuestionGrid() {
+            const grid = document.getElementById("questionGrid");
+            grid.innerHTML = "";
+
+            questions.forEach((q, idx) => {
+                const btn = document.createElement("button");
+                btn.textContent = idx + 1;
+
+                let cls = "w-full aspect-square rounded-xl font-kid font-extrabold text-xs sm:text-sm flex items-center justify-center transition cursor-pointer ";
+                const ans = userAnswers[idx];
+
+                if (idx === currentIdx) {
+                    cls += "ring-2 ring-sky-600 ring-offset-1 ";
+                }
+
+                if (ans === null) {
+                    cls += idx === currentIdx ? "bg-sky-100 text-sky-800" : "bg-slate-100 hover:bg-slate-200 text-slate-600";
+                } else if (ans === q.answer) {
+                    cls += "bg-emerald-500 text-white shadow-xs";
+                } else {
+                    cls += "bg-rose-500 text-white shadow-xs";
+                }
+
+                btn.className = cls;
+                btn.onclick = () => renderQuestion(idx);
+                grid.appendChild(btn);
+            });
+        }
+
+        function updateProgressStats() {
+            let answeredCount = 0;
+            let correctCount = 0;
+
+            userAnswers.forEach((ans, idx) => {
+                if (ans !== null) {
+                    answeredCount++;
+                    if (ans === questions[idx].answer) correctCount++;
+                }
+            });
+
+            const score = Math.round((correctCount / questions.length) * 100);
+            document.getElementById("liveScoreText").textContent = score;
+            document.getElementById("progressCountText").textContent = `${answeredCount} / ${questions.length} Dijawab`;
+            document.getElementById("progressBar").style.width = `${(answeredCount / questions.length) * 100}%`;
+        }
+
+        // =========================================================================
+        // 6. SELESAI KUIS & TAMPILAN SKOR AKHIR
+        // =========================================================================
+        function finishQuiz() {
+            const unanswered = userAnswers.filter(a => a === null).length;
+            if (unanswered > 0) {
+                showNotice(
+                    "Masih Ada Soal Kosong",
+                    `Kamu belum menjawab ${unanswered} soal. Apakah kamu yakin ingin menyelesaikan simulasi sekarang?`,
+                    calculateAndShowResult
+                );
+            } else {
+                calculateAndShowResult();
+            }
+        }
+
+        function calculateAndShowResult() {
+            let correct = 0;
+            let wrong = 0;
+            let empty = 0;
+
+            userAnswers.forEach((ans, idx) => {
+                if (ans === null) {
+                    empty++;
+                } else if (ans === questions[idx].answer) {
+                    correct++;
+                } else {
+                    wrong++;
+                }
+            });
+
+            const finalScore = Math.round((correct / questions.length) * 100);
+
+            document.getElementById("quizView").classList.add("hidden");
+            document.getElementById("resultView").classList.remove("hidden");
+
+            document.getElementById("resultStudentName").textContent = studentName;
+            document.getElementById("finalScoreDisplay").textContent = finalScore;
+            document.getElementById("totalCorrectDisplay").textContent = correct;
+            document.getElementById("totalWrongDisplay").textContent = wrong;
+            document.getElementById("totalEmptyDisplay").textContent = empty;
+
+            const predicateEl = document.getElementById("finalPredicate");
+            const msgEl = document.getElementById("resultMessage");
+            const trophyEl = document.getElementById("trophyBadge");
+
+            if (finalScore >= 85) {
+                predicateEl.textContent = "Luar Biasa! Sangat Memuaskan 🌟";
+                msgEl.textContent = "Kamu sudah sangat siap menghadapi ASAS 1 IPAS!";
+                trophyEl.className = "w-24 h-24 mx-auto mb-4 rounded-full bg-amber-100 text-amber-500 flex items-center justify-center text-5xl shadow-inner";
+            } else if (finalScore >= 70) {
+                predicateEl.textContent = "Bagus! Terus Pertahankan 👍";
+                msgEl.textContent = "Hasil yang baik! Yuk pelajari kembali pembahasan soal yang masih keliru.";
+                trophyEl.className = "w-24 h-24 mx-auto mb-4 rounded-full bg-sky-100 text-sky-600 flex items-center justify-center text-5xl shadow-inner";
+            } else {
+                predicateEl.textContent = "Semangat Belajar Lagi 💪";
+                msgEl.textContent = "Jangan menyerah! Baca petunjuk dan pembahasan setiap soal agar makin paham.";
+                trophyEl.className = "w-24 h-24 mx-auto mb-4 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center text-5xl shadow-inner";
+            }
+
+            playFeedbackSound(true);
+        }
+
+        function reviewAnswers() {
+            document.getElementById("resultView").classList.add("hidden");
+            document.getElementById("quizView").classList.remove("hidden");
+            renderQuestion(0);
+        }
+
+        function resetAndRestart() {
+            userAnswers = new Array(questions.length).fill(null);
+            currentIdx = 0;
+            openQuizScreen();
+        }
+    </script>
+</body>
+</html>
